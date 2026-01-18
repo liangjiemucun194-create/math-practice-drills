@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Math Practice Drills</title>
+  <style>
+    :root{
+      --bg:#f7f7f8; --card:#ffffff; --text:#111; --muted:#555; --border:#d8d8dd;
+      --good:#0a7a2f; --bad:#b42318;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{ --bg:#0c0d10; --card:#14161b; --text:#f2f3f5; --muted:#b8bcc6; --border:#2a2e38; }
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; padding:24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background:var(--bg); color:var(--text);
+      display:flex; justify-content:center;
+    }
+    .app{ width:min(860px,100%); }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.06);
+    }
+    h1{
+      margin:0 0 6px;
+      font-size: clamp(30px, 4vw, 42px);
+      letter-spacing:.2px;
+    }
+    .subtitle{ margin:0; color:var(--muted); font-size: clamp(16px, 2vw, 20px); }
+    .row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; margin-top:14px; }
+    label{
+      display:flex; gap:8px; align-items:center; justify-content:center;
+      font-size: clamp(16px, 2vw, 20px);
+      color:var(--text);
+    }
+    select, button, input{
+      font-size: clamp(18px, 2.2vw, 22px);
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--text);
+      outline:none;
+    }
+    button{
+      cursor:pointer;
+      border:1px solid var(--border);
+      padding:12px 16px;
+      min-height:44px;
+      font-weight:600;
+    }
+    button.primary{
+      background: var(--text);
+      color: var(--card);
+      border-color: transparent;
+    }
+    button.ghost{ background:transparent; }
+    button:disabled{ opacity:.5; cursor:not-allowed; }
+    .hidden{ display:none; }
+
+    .status{
+      display:flex; flex-wrap:wrap;
+      gap:10px 14px;
+      justify-content:center;
+      margin-top:6px;
+      color:var(--muted);
+      font-size: clamp(16px, 2vw, 20px);
+    }
+    .status b{ color:var(--text); }
+    .question{
+      margin:22px 0 12px;
+      text-align:center;
+      font-size: clamp(48px, 8vw, 86px);
+      font-weight:750;
+      letter-spacing:.5px;
+    }
+    .answerRow{
+      display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap;
+    }
+    #answer{
+      width:min(240px, 70vw);
+      text-align:center;
+      font-size: clamp(28px, 4.5vw, 44px);
+      padding:12px 14px;
+    }
+    .feedback{
+      margin-top:12px;
+      min-height: 1.4em;
+      font-size: clamp(20px, 2.6vw, 28px);
+      font-weight:700;
+    }
+    .feedback.good{ color: var(--good); }
+    .feedback.bad{ color: var(--bad); }
+    .hint{
+      margin-top:12px;
+      color:var(--muted);
+      font-size: clamp(14px, 1.8vw, 18px);
+      text-align:center;
+    }
+
+    h2{ margin: 0 0 10px; font-size: clamp(24px, 3vw, 32px); }
+    .resultGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px 14px;
+      margin-top:10px;
+      font-size: clamp(16px, 2vw, 20px);
+    }
+    @media (max-width:520px){
+      .resultGrid{ grid-template-columns: 1fr; }
+    }
+    .pill{
+      display:flex; justify-content:space-between; gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    .mistakes{
+      margin-top:14px;
+      text-align:left;
+      border-top:1px solid var(--border);
+      padding-top:14px;
+    }
+    .mistakesTitle{
+      margin:0 0 8px;
+      color:var(--muted);
+      font-size: clamp(14px, 1.8vw, 18px);
+    }
+    ul{ margin:0; padding-left:18px; }
+    li{ margin:6px 0; color:var(--text); font-size: clamp(14px, 1.8vw, 18px); }
+    .topActions{ margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <!-- SETUP -->
+    <section id="setup" class="card">
+      <h1>Math Practice Drills</h1>
+      <p class="subtitle">計算のスピードと正確性を鍛えよう</p>
+
+      <div class="row" aria-label="settings">
+        <label>
+          プリセット
+          <select id="preset">
+            <option value="standard" selected>標準</option>
+            <option value="kuku">九九中心（0なし）</option>
+          </select>
+        </label>
+
+        <label>
+          難易度
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+
+        <label>
+          出題形式
+          <select id="mode">
+            <option value="add">たし算</option>
+            <option value="sub">ひき算</option>
+            <option value="mul">かけ算</option>
+            <option value="div">わり算</option>
+            <option value="mix" selected>ミックス</option>
+          </select>
+        </label>
+
+        <label>
+          制限時間
+          <select id="timeLimit">
+            <option value="30">30秒</option>
+            <option value="60" selected>60秒</option>
+            <option value="120">120秒</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <button id="startBtn" class="primary">スタート</button>
+      </div>
+
+      <div class="hint">※ Enterキーで回答を確定できます（九九中心は0が出ません）</div>
+    </section>
+
+    <!-- PLAYING -->
+    <section id="playing" class="card hidden" aria-live="polite">
+      <div class="status">
+        <span>残り <b id="timeLeft">0</b> 秒</span>
+        <span>正解 <b id="correct">0</b></span>
+        <span>出題 <b id="total">0</b></span>
+        <span>正答率 <b id="accuracy">0</b>%</span>
+        <span>連続 <b id="streak">0</b></span>
+      </div>
+
+      <div class="question" id="question">1 + 1 = ?</div>
+
+      <div class="answerRow">
+        <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="答え" />
+        <button id="endBtn" class="ghost">終了</button>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="assertive"></div>
+      <div class="hint">Enterで確定 → 次の問題へ</div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="card hidden">
+      <h2>結果</h2>
+
+      <div class="resultGrid">
+        <div class="pill"><span>スコア（正解数）</span><b id="rScore">0</b></div>
+        <div class="pill"><span>出題数</span><b id="rTotal">0</b></div>
+        <div class="pill"><span>正答率</span><b id="rAcc">0%</b></div>
+        <div class="pill"><span>平均回答時間</span><b id="rAvg">0.0秒/問</b></div>
+        <div class="pill"><span>最長連続正解</span><b id="rMaxStreak">0</b></div>
+        <div class="pill"><span>ベストスコア</span><b id="rBest">0</b></div>
+      </div>
+
+      <div class="mistakes">
+        <p class="mistakesTitle">間違えた問題（最大5件表示）</p>
+        <ul id="mistakeList"></ul>
+      </div>
+
+      <div class="topActions">
+        <button id="retryBtn" class="primary">もう一回</button>
+        <button id="backBtn" class="ghost">設定に戻る</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  // DOM
+  const elSetup   = document.getElementById('setup');
+  const elPlaying = document.getElementById('playing');
+  const elResult  = document.getElementById('result');
+
+  const presetEl     = document.getElementById('preset');
+  const difficultyEl = document.getElementById('difficulty');
+  const modeEl       = document.getElementById('mode');
+  const timeLimitEl  = document.getElementById('timeLimit');
+
+  const startBtn = document.getElementById('startBtn');
+  const endBtn   = document.getElementById('endBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const backBtn  = document.getElementById('backBtn');
+
+  const qEl  = document.getElementById('question');
+  const aEl  = document.getElementById('answer');
+  const fbEl = document.getElementById('feedback');
+
+  const tLeftEl   = document.getElementById('timeLeft');
+  const correctEl = document.getElementById('correct');
+  const totalEl   = document.getElementById('total');
+  const accEl     = document.getElementById('accuracy');
+  const streakEl  = document.getElementById('streak');
+
+  const rScore = document.getElementById('rScore');
+  const rTotal = document.getElementById('rTotal');
+  const rAcc   = document.getElementById('rAcc');
+  const rAvg   = document.getElementById('rAvg');
+  const rMaxStreak = document.getElementById('rMaxStreak');
+  const rBest  = document.getElementById('rBest');
+  const mistakeList = document.getElementById('mistakeList');
+
+  // State
+  let state = 'setup';
+  let timerId = null;
+  let isEnding = false;
+
+  let settings = { preset:'standard', difficulty:'medium', mode:'mix', timeLimit:60 };
+  let session = null;
+  let current = null;
+
+  const LS_LAST = 'mpd_lastSettings';
+  const now = () => performance.now();
+
+  function bestKey(s){ return `mpd_bestScore_${s.preset}_${s.difficulty}_${s.mode}_${s.timeLimit}`; }
+
+  function clampInt(v, fallback=0){
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.trunc(n) : fallback;
+  }
+
+  function setView(next){
+    state = next;
+    elSetup.classList.toggle('hidden', next !== 'setup');
+    elPlaying.classList.toggle('hidden', next !== 'playing');
+    elResult.classList.toggle('hidden', next !== 'result');
+  }
+
+  function loadLastSettings(){
+    try{
+      const raw = localStorage.getItem(LS_LAST);
+      if(raw){
+        const obj = JSON.parse(raw);
+        if(['standard','kuku'].includes(obj.preset)) settings.preset = obj.preset;
+        if(['easy','medium','hard'].includes(obj.difficulty)) settings.difficulty = obj.difficulty;
+        if(['add','sub','mul','div','mix'].includes(obj.mode)) settings.mode = obj.mode;
+        if([30,60,120].includes(obj.timeLimit)) settings.timeLimit = obj.timeLimit;
+      }
+    }catch{}
+    presetEl.value = settings.preset;
+    difficultyEl.value = settings.difficulty;
+    modeEl.value = settings.mode;
+    timeLimitEl.value = String(settings.timeLimit);
+  }
+
+  function saveLastSettings(){
+    try{ localStorage.setItem(LS_LAST, JSON.stringify(settings)); }catch{}
+  }
+
+  function updateStatus(){
+    tLeftEl.textContent = session.timeLeft;
+    correctEl.textContent = session.correct;
+    totalEl.textContent = session.total;
+    const acc = session.total ? Math.round((session.correct / session.total) * 100) : 0;
+    accEl.textContent = acc;
+    streakEl.textContent = session.streak;
+  }
+
+  function showFeedback(kind, text, ms){
+    fbEl.className = 'feedback ' + (kind === 'good' ? 'good' : 'bad');
+    fbEl.textContent = text;
+    if(ms){
+      window.setTimeout(() => {
+        if(state === 'playing'){
+          fbEl.textContent = '';
+          fbEl.className = 'feedback';
+        }
+      }, ms);
+    }
+  }
+
+  function opSymbol(op){
+    return op === 'add' ? '+' : op === 'sub' ? '-' : op === 'mul' ? '×' : '÷';
+  }
+
+  // ---------- Ranges ----------
+  function rangesStandard(d){
+    if(d === 'easy')   return { addSubMax: 10,  mulMax: 10, divMax: 10 };
+    if(d === 'medium') return { addSubMax: 50,  mulMax: 12, divMax: 12 };
+    return { addSubMax: 100, mulMax: 20, divMax: 20 }; // hard
+  }
+
+  // 九九中心：0を出さない + 九九（1..9）ベース
+  function rangesKuku(){
+    return { addSubMax: 18, mulMax: 9, divMax: 9, min: 1 };
+  }
+
+  function randInt(min, maxInclusive){
+    return Math.floor(Math.random() * (maxInclusive - min + 1)) + min;
+  }
+
+  function pickOp(mode){
+    if(mode !== 'mix') return mode;
+
+    // 九九中心ミックスは、×/÷を多め（九九の練習効率UP）
+    if(settings.preset === 'kuku'){
+      const bag = ['mul','mul','mul','mul','div','div','div','div','add','sub'];
+      return bag[randInt(0, bag.length - 1)];
+    }
+
+    // 標準ミックスは均等
+    const ops = ['add','sub','mul','div'];
+    return ops[randInt(0, ops.length - 1)];
+  }
+
+  // ---------- Question generation ----------
+  function generateQuestion(){
+    const op = pickOp(settings.mode);
+
+    let a, b, ans;
+
+    if(settings.preset === 'kuku'){
+      const r = rangesKuku();
+      const min = r.min;
+
+      if(op === 'add'){
+        a = randInt(min, r.addSubMax);
+        b = randInt(min, r.addSubMax);
+        ans = a + b; // 0にならない
+      } else if(op === 'sub'){
+        // 0を出さない：a > b にする
+        a = randInt(min + 1, r.addSubMax);
+        b = randInt(min, a - 1);
+        ans = a - b; // 必ず1以上
+      } else if(op === 'mul'){
+        // 九九：1..9 × 1..9（0なし）
+        a = randInt(1, r.mulMax);
+        b = randInt(1, r.mulMax);
+        ans = a * b;
+      } else { // div
+        // 九九由来の割り算：a = b*q（b,qは1..9、0なし、整数解のみ）
+        b = randInt(1, r.divMax);
+        const q = randInt(1, r.divMax);
+        a = b * q;
+        ans = q;
+      }
+    } else {
+      // 標準（これまで通り：0は出ることがある）
+      const r = rangesStandard(settings.difficulty);
+
+      if(op === 'add'){
+        a = randInt(0, r.addSubMax);
+        b = randInt(0, r.addSubMax);
+        ans = a + b;
+      } else if(op === 'sub'){
+        // 負数は許可しない（Hardでも同様）
+        a = randInt(0, r.addSubMax);
+        b = randInt(0, r.addSubMax);
+        if(b > a){ const t=a; a=b; b=t; }
+        ans = a - b;
+      } else if(op === 'mul'){
+        a = randInt(0, r.mulMax);
+        b = randInt(0, r.mulMax);
+        ans = a * b;
+      } else { // div
+        // 整数解のみ。答え0を抑制するため q は 1以上（練習効率UP）
+        b = randInt(2, r.divMax);
+        const q = randInt(1, r.divMax);
+        a = b * q;
+        ans = q;
+      }
+    }
+
+    current = { op, a, b, ans, shownAt: now() };
+    qEl.textContent = `${a} ${opSymbol(op)} ${b} = ?`;
+    aEl.value = '';
+    fbEl.textContent = '';
+    fbEl.className = 'feedback';
+    aEl.focus();
+  }
+
+  // ---------- Session flow ----------
+  function startQuiz(withSameSettings){
+    isEnding = false;
+
+    if(!withSameSettings){
+      settings = {
+        preset: presetEl.value,
+        difficulty: difficultyEl.value,
+        mode: modeEl.value,
+        timeLimit: clampInt(timeLimitEl.value, 60)
+      };
+      saveLastSettings();
+    } else {
+      presetEl.value = settings.preset;
+      difficultyEl.value = settings.difficulty;
+      modeEl.value = settings.mode;
+      timeLimitEl.value = String(settings.timeLimit);
+    }
+
+    session = {
+      startedAt: now(),
+      timeLeft: settings.timeLimit,
+      correct: 0,
+      total: 0,
+      streak: 0,
+      maxStreak: 0,
+      answerTimes: [],
+      mistakes: []
+    };
+
+    setView('playing');
+    updateStatus();
+    aEl.disabled = false;
+    generateQuestion();
+
+    if(timerId) clearInterval(timerId);
+    timerId = setInterval(() => {
+      session.timeLeft -= 1;
+      if(session.timeLeft < 0) session.timeLeft = 0;
+      tLeftEl.textContent = session.timeLeft;
+      if(session.timeLeft <= 0){
+        endQuiz();
+      }
+    }, 1000);
+  }
+
+  function endQuiz(){
+    if(isEnding) return;
+    isEnding = true;
+
+    if(timerId){
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    aEl.disabled = true;
+
+    const sum = session.answerTimes.reduce((s,x)=>s+x,0);
+    const avg = session.answerTimes.length ? (sum / session.answerTimes.length) : 0;
+    const acc = session.total ? Math.round((session.correct / session.total) * 100) : 0;
+
+    const key = bestKey(settings);
+    let best = 0;
+    try{ best = clampInt(localStorage.getItem(key), 0); }catch{}
+    if(session.correct > best){
+      best = session.correct;
+      try{ localStorage.setItem(key, String(best)); }catch{}
+    }
+
+    rScore.textContent = session.correct;
+    rTotal.textContent = session.total;
+    rAcc.textContent = `${acc}%`;
+    rAvg.textContent = `${avg.toFixed(1)}秒/問`;
+    rMaxStreak.textContent = session.maxStreak;
+    rBest.textContent = best;
+
+    mistakeList.innerHTML = '';
+    const shown = session.mistakes.slice(0, 5);
+    if(shown.length === 0){
+      const li = document.createElement('li');
+      li.textContent = 'ミスなし！すばらしい！';
+      mistakeList.appendChild(li);
+    } else {
+      for(const m of shown){
+        const li = document.createElement('li');
+        li.textContent = `${m.text} → あなた: ${m.yours} / 正解: ${m.correct}`;
+        mistakeList.appendChild(li);
+      }
+    }
+
+    setTimeout(() => {
+      setView('result');
+      aEl.disabled = false;
+      aEl.value = '';
+    }, 150);
+  }
+
+  function normalizeNumberInput(str){
+    // 全角数字を半角へ、空白除去
+    const z2h = str.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    return z2h.replace(/\s+/g,'').trim();
+  }
+
+  function submitAnswer(){
+    if(state !== 'playing' || isEnding) return;
+
+    const raw = normalizeNumberInput(aEl.value);
+    if(raw === '') return;
+
+    // 整数のみ
+    const yours = Number(raw);
+    if(!Number.isFinite(yours)) return;
+
+    const dt = (now() - current.shownAt) / 1000;
+    session.answerTimes.push(dt);
+
+    session.total += 1;
+
+    if(Math.trunc(yours) === current.ans){
+      session.correct += 1;
+      session.streak += 1;
+      if(session.streak > session.maxStreak) session.maxStreak = session.streak;
+      showFeedback('good', '○', 450);
+    } else {
+      session.streak = 0;
+      const text = `${current.a} ${opSymbol(current.op)} ${current.b}`;
+      session.mistakes.push({ text, yours: Math.trunc(yours), correct: current.ans });
+      // ミス時に正答表示（要件）
+      showFeedback('bad', `× 正解は ${current.ans}`, 900);
+    }
+
+    updateStatus();
+    generateQuestion();
+  }
+
+  // Events
+  startBtn.addEventListener('click', () => startQuiz(false));
+  endBtn.addEventListener('click', endQuiz);
+
+  retryBtn.addEventListener('click', () => startQuiz(true));
+  backBtn.addEventListener('click', () => setView('setup'));
+
+  aEl.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      submitAnswer();
+    }
+  });
+
+  // Initial
+  loadLastSettings();
+  setView('setup');
+})();
+</script>
+</body>
+</html>
